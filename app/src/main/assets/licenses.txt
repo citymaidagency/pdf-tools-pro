@@ -1,0 +1,4 @@
+PDFBox Android (Tom Roush and Apache PDFBox), Kotlin, AndroidX, coroutines and Tesseract4Android use Apache License 2.0. See https://www.apache.org/licenses/LICENSE-2.0 and https://github.com/TomRoush/PdfBox-Android/blob/master/LICENSE.txt for component notices.
+Bengali tessdata_fast © Hewlett Packard and Google. See bundled tessdata/LICENSE.txt.
+Leptonica and Bouncy Castle have separate permissive licenses. See https://github.com/DanBloomberg/leptonica and https://www.bouncycastle.org/about/license/.
+Google Mobile Ads, UMP, Play services, ML Kit and Play Billing are subject to Google terms.

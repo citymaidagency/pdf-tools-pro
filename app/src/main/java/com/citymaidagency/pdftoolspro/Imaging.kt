@@ -117,7 +117,8 @@ fun textPdf(value: String, html: Boolean, file: File, progress: (Int,Int) -> Uni
     val layout = StaticLayout.Builder.obtain(text, 0, text.length,
         TextPaint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 13f }, 515)
         .setAlignment(Layout.Alignment.ALIGN_NORMAL).setLineSpacing(3f, 1f).build()
-    PdfDocument().use { pdf ->
+    val pdf = PdfDocument()
+    try {
         var start = 0
         var number = 1
         while (start < layout.lineCount) {
@@ -135,5 +136,5 @@ fun textPdf(value: String, html: Boolean, file: File, progress: (Int,Int) -> Uni
             start = end
         }
         file.outputStream().use { pdf.writeTo(it) }
-    }
+    } finally { pdf.close() }
 }
