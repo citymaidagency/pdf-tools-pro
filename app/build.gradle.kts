@@ -7,6 +7,23 @@ plugins {
 val signingPath = System.getenv("UPLOAD_STORE_FILE")
 val product = providers.gradleProperty("premiumProduct").orNull.orEmpty()
 require(product.matches(Regex("[a-z0-9._]*")))
+val subscription = providers.gradleProperty("subscriptionProduct").orNull.orEmpty()
+val basePlan = providers.gradleProperty("subscriptionBasePlan").orNull.orEmpty()
+require(subscription.matches(Regex("[a-z0-9._]*")))
+require(basePlan.matches(Regex("[a-z0-9-]*")))
+require(subscription.isEmpty() == basePlan.isEmpty())
+val liveAds = providers.gradleProperty("liveAds").orNull.toBoolean()
+val adApp = providers.gradleProperty("adAppId").orNull.orEmpty()
+val adBanner = providers.gradleProperty("adBannerId").orNull.orEmpty()
+val adInterstitial = providers.gradleProperty("adInterstitialId").orNull.orEmpty()
+val adReward = providers.gradleProperty("adRewardId").orNull.orEmpty()
+val adNative = providers.gradleProperty("adNativeId").orNull.orEmpty()
+if (liveAds) {
+    require(listOf(adApp, adBanner, adInterstitial, adReward, adNative).all {
+        it.matches(Regex("ca-app-pub-[0-9]{16}[~/][0-9]{10}")) && !it.contains("3940256099942544")
+    }) { "Live ads require valid publisher IDs" }
+    require(adApp.contains('~') && listOf(adBanner, adInterstitial, adReward, adNative).all { it.contains('/') })
+}
 android {
     namespace = "com.citymaidagency.pdftoolspro"
     compileSdk = 37
@@ -15,10 +32,18 @@ android {
         applicationId = "com.citymaidagency.pdftoolspro"
         minSdk = 24
         targetSdk = 37
-        versionCode = 6
-        versionName = "0.6.0"
+        versionCode = 8
+        versionName = "0.8.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "PREMIUM_ID", "\"$product\"")
+        buildConfigField("String", "SUBSCRIPTION_ID", "\"$subscription\"")
+        buildConfigField("String", "BASE_PLAN", "\"$basePlan\"")
+        manifestPlaceholders["adsApplicationId"] = if (liveAds) adApp else "ca-app-pub-3940256099942544~3347511713"
+        buildConfigField("boolean", "LIVE_ADS", liveAds.toString())
+        buildConfigField("String", "BANNER_ID", "\"$adBanner\"")
+        buildConfigField("String", "INTERSTITIAL_ID", "\"$adInterstitial\"")
+        buildConfigField("String", "REWARD_ID", "\"$adReward\"")
+        buildConfigField("String", "NATIVE_ID", "\"$adNative\"")
         buildConfigField("boolean", "TEST_ADS", "false")
     }
     if (!signingPath.isNullOrBlank()) {
@@ -31,6 +56,8 @@ android {
     }
     buildTypes {
         debug {
+            manifestPlaceholders["adsApplicationId"] = "ca-app-pub-3940256099942544~3347511713"
+            buildConfigField("boolean", "LIVE_ADS", "false")
             buildConfigField("boolean", "TEST_ADS",
                 providers.gradleProperty("testAds").orNull.toBoolean().toString())
         }

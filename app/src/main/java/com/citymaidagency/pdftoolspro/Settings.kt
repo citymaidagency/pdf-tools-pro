@@ -45,14 +45,26 @@ fun Settings(vm: Workspace, config: Config, ads: AdManager) {
         Heading(s(R.string.premium))
         when {
             ads.premium -> Text(s(R.string.owned))
-            BuildConfig.PREMIUM_ID.isBlank() -> Text(s(R.string.disabled))
+            BuildConfig.PREMIUM_ID.isBlank() -> Unit
             else -> Button(onClick = ads::buy, enabled = ads.product != null) {
                 Text(s(R.string.remove_ads) + " " + ads.product?.oneTimePurchaseOfferDetails?.formattedPrice.orEmpty())
             }
         }
-        if (BuildConfig.PREMIUM_ID.isNotBlank())
+        if (!ads.lifetime && BuildConfig.SUBSCRIPTION_ID.isNotBlank()) {
+            if (ads.subscribed) {
+                Text(s(R.string.subscribed))
+                TextButton(onClick = ads::manageSubscription) { Text(s(R.string.manage_subscription)) }
+            } else {
+                Button(onClick = ads::subscribe, enabled = ads.subscriptionToken != null) {
+                    Text(s(R.string.subscribe) + " " + ads.subscriptionPrice)
+                }
+                Text(s(R.string.subscription_terms), style = MaterialTheme.typography.bodySmall)
+            }
+        }
+        if (BuildConfig.PREMIUM_ID.isBlank() && BuildConfig.SUBSCRIPTION_ID.isBlank()) Text(s(R.string.disabled))
+        if (BuildConfig.PREMIUM_ID.isNotBlank() || BuildConfig.SUBSCRIPTION_ID.isNotBlank())
             TextButton(onClick = ads::restore) { Text(s(R.string.restore)) }
-        if (BuildConfig.TEST_ADS && !ads.premium) {
+        if (ads.adsConfigured && !ads.premium) {
             if (!ads.enabled) TextButton(onClick = ads::request) { Text(s(R.string.test_ads)) }
             else {
                 TextButton(onClick = ads::privacy) { Text(s(R.string.consent)) }
@@ -64,7 +76,7 @@ fun Settings(vm: Workspace, config: Config, ads: AdManager) {
             Switch(ads.gold, { ads.gold = it })
         }
         HorizontalDivider()
-        Heading(s(R.string.app_name) + " · " + BuildConfig.VERSION_NAME)
+        Heading(s(R.string.app_name) + " � " + BuildConfig.VERSION_NAME)
         articles.keys.forEach { key -> TextButton(onClick = { article = key }) { Text(s(key)) } }
         TextButton(onClick = {
             runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(link))) }

@@ -21,7 +21,6 @@ import com.google.android.ump.*
 import kotlinx.coroutines.*
 
 private const val DEMO = "ca-app-pub-3940256099942544/"
-private const val PRODUCT_TYPE = BillingClient.ProductType.INAPP
 
 @Composable
 fun rememberCommerce(vm: Workspace): AdManager {
@@ -31,6 +30,9 @@ fun rememberCommerce(vm: Workspace): AdManager {
         manager.connect()
         onDispose { manager.close() }
     }
+    LaunchedEffect(manager) {
+        if (BuildConfig.LIVE_ADS) manager.request()
+    }
     return manager
 }
 
@@ -38,7 +40,22 @@ class AdManager(private val activity: Activity, private val vm: Workspace) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val preferences = activity.getSharedPreferences("premium", 0)
     private val consent by lazy { UserMessagingPlatform.getConsentInformation(activity) }
-    var premium by mutableStateOf(preferences.getBoolean("owned", false))
+    private fun cachedSubscription() = Entitlements.subscriptionCached(
+        preferences.getBoolean("subscribed", false), preferences.getLong("subscriptionVerifiedAt", 0),
+        System.currentTimeMillis())
+    var premium by mutableStateOf(preferences.getBoolean("lifetime", preferences.getBoolean("owned", false)) || cachedSubscription())
+        private set
+    var lifetime by mutableStateOf(preferences.getBoolean("lifetime", preferences.getBoolean("owned", false)))
+        private set
+    var subscribed by mutableStateOf(cachedSubscription())
+        private set
+    var subscription by mutableStateOf<ProductDetails?>(null)
+        private set
+    var subscriptionToken by mutableStateOf<String?>(null)
+        private set
+    var subscriptionPrice by mutableStateOf("")
+        private set
+    var billingReady by mutableStateOf(false)
         private set
     var rewarded by mutableStateOf(false)
     var gold by mutableStateOf(false)
@@ -51,11 +68,12 @@ class AdManager(private val activity: Activity, private val vm: Workspace) {
     private var billing: BillingClient? = null
     var product by mutableStateOf<ProductDetails?>(null)
     private var disposed = false
-    val allowed get() = BuildConfig.TEST_ADS && enabled && !premium && !vm.busy && !disposed &&
+    val adsConfigured get() = BuildConfig.LIVE_ADS || BuildConfig.TEST_ADS
+    val allowed get() = adsConfigured && enabled && !premium && !vm.busy && !disposed &&
         !activity.isFinishing && !activity.isDestroyed && consent.canRequestAds()
 
     fun request() {
-        if (!BuildConfig.TEST_ADS || premium || vm.busy) return
+        if (!adsConfigured || premium || vm.busy) return
         consent.requestConsentInfoUpdate(activity, ConsentRequestParameters.Builder().build(), {
             if (!disposed) UserMessagingPlatform.loadAndShowConsentFormIfRequired(activity) {
                 if (consent.canRequestAds() && !disposed && !premium) {
@@ -76,11 +94,11 @@ class AdManager(private val activity: Activity, private val vm: Workspace) {
 
     private fun preload() {
         if (!allowed) return
-        InterstitialAd.load(activity, DEMO + "1033173712", AdRequest.Builder().build(),
+        InterstitialAd.load(activity, if (BuildConfig.LIVE_ADS) BuildConfig.INTERSTITIAL_ID else DEMO + "1033173712", AdRequest.Builder().build(),
             object : InterstitialAdLoadCallback() {
                 override fun onAdLoaded(ad: InterstitialAd) { if (allowed) interstitial = ad }
             })
-        if (!rewarded) RewardedAd.load(activity, DEMO + "5224354917", AdRequest.Builder().build(),
+        if (!rewarded) RewardedAd.load(activity, if (BuildConfig.LIVE_ADS) BuildConfig.REWARD_ID else DEMO + "5224354917", AdRequest.Builder().build(),
             object : RewardedAdLoadCallback() {
                 override fun onAdLoaded(ad: RewardedAd) {
                     if (allowed) { reward = ad; rewardReady = true }
@@ -109,43 +127,70 @@ class AdManager(private val activity: Activity, private val vm: Workspace) {
     }
 
     fun connect() {
-        if (BuildConfig.PREMIUM_ID.isEmpty()) return
+        if (BuildConfig.PREMIUM_ID.isEmpty() && BuildConfig.SUBSCRIPTION_ID.isEmpty()) return
         val client = BillingClient.newBuilder(activity)
-            .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build())
+            .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().enablePrepaidPlans().build())
             .enableAutoServiceReconnection()
             .setListener { result, _ ->
                 if (result.responseCode == BillingClient.BillingResponseCode.OK) restore()
+                else if (result.responseCode != BillingClient.BillingResponseCode.USER_CANCELED) vm.message = R.string.failed
             }.build()
         billing = client
         client.startConnection(object : BillingClientStateListener {
-            override fun onBillingServiceDisconnected() { product = null }
+            override fun onBillingServiceDisconnected() { product = null; subscription = null; billingReady = false }
             override fun onBillingSetupFinished(result: BillingResult) {
                 if (result.responseCode != BillingClient.BillingResponseCode.OK || disposed) return
+                billingReady = true
                 restore()
-                val id = QueryProductDetailsParams.Product.newBuilder().setProductType(PRODUCT_TYPE)
-                    .setProductId(BuildConfig.PREMIUM_ID).build()
-                client.queryProductDetailsAsync(QueryProductDetailsParams.newBuilder()
-                    .setProductList(listOf(id)).build()) { res, data ->
-                    if (res.responseCode == 0) product = data.productDetailsList.firstOrNull()
+                fun query(id: String, type: String) {
+                    if (id.isEmpty()) return
+                    val item = QueryProductDetailsParams.Product.newBuilder().setProductType(type)
+                        .setProductId(id).build()
+                    client.queryProductDetailsAsync(QueryProductDetailsParams.newBuilder()
+                        .setProductList(listOf(item)).build()) { res, data ->
+                        if (res.responseCode == 0 && !disposed) {
+                            val details = data.productDetailsList.firstOrNull { it.productId == id }
+                            if (type == BillingClient.ProductType.INAPP) product = details
+                            else {
+                                subscription = details
+                                val offer = details?.subscriptionOfferDetails?.firstOrNull {
+                                    it.basePlanId == BuildConfig.BASE_PLAN && it.offerId == null
+                                }
+                                subscriptionToken = offer?.offerToken
+                                subscriptionPrice = offer?.pricingPhases?.pricingPhaseList?.firstOrNull()?.formattedPrice.orEmpty()
+                            }
+                        }
+                    }
                 }
+                query(BuildConfig.PREMIUM_ID, BillingClient.ProductType.INAPP)
+                query(BuildConfig.SUBSCRIPTION_ID, BillingClient.ProductType.SUBS)
             }
         })
     }
 
     fun restore() {
         val client = billing ?: return
-        client.queryPurchasesAsync(QueryPurchasesParams.newBuilder().setProductType(PRODUCT_TYPE).build()) { res, list ->
+        fun query(type: String, id: String, key: String) {
+          if (id.isEmpty()) return
+          client.queryPurchasesAsync(QueryPurchasesParams.newBuilder().setProductType(type).build()) { res, list ->
             if (res.responseCode != 0) vm.message = R.string.failed
             else {
-                val purchase = list.firstOrNull { BuildConfig.PREMIUM_ID in it.products &&
+                val purchase = list.firstOrNull { id in it.products &&
                     it.purchaseState == Purchase.PurchaseState.PURCHASED }
-                premium = purchase != null
-                preferences.edit().putBoolean("owned", premium).apply()
+                val edit = preferences.edit().putBoolean(key, purchase != null)
+                if (key == "subscribed") edit.putLong("subscriptionVerifiedAt", System.currentTimeMillis())
+                edit.apply()
+                lifetime = preferences.getBoolean("lifetime", preferences.getBoolean("owned", false))
+                subscribed = cachedSubscription()
+                premium = lifetime || subscribed
                 if (purchase != null && !purchase.isAcknowledged) client.acknowledgePurchase(
                     AcknowledgePurchaseParams.newBuilder().setPurchaseToken(purchase.purchaseToken).build()
                 ) { if (it.responseCode != 0) vm.message = R.string.failed }
             }
+          }
         }
+        query(BillingClient.ProductType.INAPP, BuildConfig.PREMIUM_ID, "lifetime")
+        query(BillingClient.ProductType.SUBS, BuildConfig.SUBSCRIPTION_ID, "subscribed")
     }
 
     fun buy() {
@@ -154,6 +199,23 @@ class AdManager(private val activity: Activity, private val vm: Workspace) {
         details.oneTimePurchaseOfferDetails?.offerToken?.let { item.setOfferToken(it) }
         val params = BillingFlowParams.newBuilder().setProductDetailsParamsList(listOf(item.build())).build()
         if (billing?.launchBillingFlow(activity, params)?.responseCode != 0) vm.message = R.string.failed
+    }
+
+    fun subscribe() {
+        val details = subscription ?: return
+        val token = subscriptionToken ?: return
+        val item = BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(details)
+            .setOfferToken(token).build()
+        val params = BillingFlowParams.newBuilder().setProductDetailsParamsList(listOf(item)).build()
+        if (billing?.launchBillingFlow(activity, params)?.responseCode != 0) vm.message = R.string.failed
+    }
+
+    fun manageSubscription() {
+        val uri = android.net.Uri.parse("https://play.google.com/store/account/subscriptions").buildUpon()
+            .appendQueryParameter("sku", BuildConfig.SUBSCRIPTION_ID)
+            .appendQueryParameter("package", activity.packageName).build()
+        runCatching { activity.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, uri)) }
+            .onFailure { vm.message = R.string.failed }
     }
 
     fun close() {
@@ -171,7 +233,7 @@ fun Banner(ads: AdManager) {
     Box(Modifier.fillMaxWidth().padding(vertical = 32.dp), contentAlignment = Alignment.Center) {
         AndroidView(factory = { ctx ->
             AdView(ctx).apply {
-                adUnitId = DEMO + "6300978111"
+                adUnitId = if (BuildConfig.LIVE_ADS) BuildConfig.BANNER_ID else DEMO + "6300978111"
                 setAdSize(AdSize.BANNER)
                 loadAd(AdRequest.Builder().build())
             }
@@ -187,7 +249,7 @@ fun NativePlacement(ads: AdManager) {
     var loaded by remember { mutableStateOf<NativeAd?>(null) }
     DisposableEffect(ads) {
         var closed = false
-        AdLoader.Builder(context, DEMO + "2247696110").forNativeAd {
+        AdLoader.Builder(context, if (BuildConfig.LIVE_ADS) BuildConfig.NATIVE_ID else DEMO + "2247696110").forNativeAd {
             if (closed || !ads.allowed) it.destroy() else loaded = it
         }.build().loadAd(AdRequest.Builder().build())
         onDispose { closed = true; loaded?.destroy() }

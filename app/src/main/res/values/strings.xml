@@ -1,4 +1,8 @@
 <resources>
+    <string name="subscribe">Subscribe</string>
+    <string name="subscribed">Subscription active</string>
+    <string name="manage_subscription">Manage subscription</string>
+    <string name="subscription_terms">Renews automatically until canceled in Google Play. Manage or cancel in Play Store subscriptions.</string>
     <string name="t_view">PDF reader</string>
     <string name="t_merge">Merge PDF</string>
     <string name="t_compress">Compress PDF</string>
@@ -86,9 +90,9 @@
     <string name="dark">Dark</string>
     <string name="quality">Image quality</string>
     <string name="compression">Compression</string>
-    <string name="high">Low · high quality</string>
-    <string name="balanced">Medium · balanced</string>
-    <string name="small">High · small file</string>
+    <string name="high">Low � high quality</string>
+    <string name="balanced">Medium � balanced</string>
+    <string name="small">High � small file</string>
     <string name="prefix">Output name prefix</string>
     <string name="privacy">Privacy policy</string>
     <string name="terms">Terms and conditions</string>
@@ -107,7 +111,7 @@
     <string name="gold">Gold accents</string>
     <string name="camera">Camera</string>
     <string name="gallery">Gallery</string>
-    <string name="smart">Smart scan · auto crop</string>
+    <string name="smart">Smart scan � auto crop</string>
     <string name="download">Smart scan may need a Google Play services download. Camera, gallery and OCR work locally.</string>
     <string name="color">Color</string>
     <string name="gray">Grayscale</string>
@@ -124,7 +128,7 @@
     <string name="content_text">Text</string>
     <string name="pages">Pages</string>
     <string name="page">Page number</string>
-    <string name="page_range">Pages, e.g. 1,3–5</string>
+    <string name="page_range">Pages, e.g. 1,3-5</string>
     <string name="all_pages">Leave blank for all pages</string>
     <string name="title_name">Title</string>
     <string name="author">Author</string>
@@ -133,11 +137,11 @@
     <string name="owner_required">An encrypted PDF and its owner password are required.</string>
     <string name="locked">Check the password or use Unlock PDF first.</string>
     <string name="password">Password</string>
-    <string name="new_password">New password · 6 or more characters</string>
+    <string name="new_password">New password � 6 or more characters</string>
     <string name="margin">Margin in points</string>
     <string name="width">Width in points</string>
     <string name="height">Height in points</string>
-    <string name="pixels">Longest side in pixels · 64–3000</string>
+    <string name="pixels">Longest side in pixels � 64-3000</string>
     <string name="flatten">Creates an image PDF. Text, links, forms and signatures lose interactivity.</string>
     <string name="html_hint">Paste simple HTML. Supports styled text only. No CSS layout, scripts or external images.</string>
     <string name="sign_hint">Draw your signature below. This is a visual mark only.</string>
@@ -146,7 +150,7 @@
     <string name="vertical">Vertical position</string>
     <string name="logo_hint">Choose a PDF first, then a JPG or PNG.</string>
     <string name="process">Process files</string>
-    <string name="working">Processing…</string>
+    <string name="working">Processing.</string>
     <string name="success">Saved to Files</string>
     <string name="done">Done</string>
     <string name="failed">Check the file, page selection and options. Use PDF, JPG or PNG up to 256 MiB.</string>
