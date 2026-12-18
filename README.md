@@ -1,19 +1,32 @@
-# PDF Tools Pro — development source
-Native Android Kotlin / Compose project. Import in Android Studio with JDK 17, SDK 35 and Gradle 8.9. No Gradle wrapper binary included; use installed Gradle or generate wrapper with `gradle wrapper --gradle-version 8.9`. CI installs Gradle automatically.
+# PDF Tools Pro — All-in-One PDF Tools
 
-Run `gradle :app:testDebugUnitTest :app:lintDebug :app:assembleDebug`. GitHub Actions uploads the debug APK on successful build. No build has been executed in the authoring environment.
+Android 7.0+ · com.citymaidagency.pdftoolspro · Kotlin and Jetpack Compose
 
-Core processing uses PDFBox Android, Android PdfRenderer and bundled Latin ML Kit OCR. All operations are local. Raster compression/grayscale flatten pages and can increase file size. Text creation and watermark are ASCII only. Password removal requires owner authorization. Review dependency licenses before distribution.
+Documents are processed locally. No account or developer server is required. See [development status](DEVELOPMENT_STATUS.md), [testing](docs/TESTING.md), [security](docs/SECURITY.md) and [release instructions](docs/PLAY_RELEASE_CHECKLIST.md). This is a development project.
 
-See DEVELOPMENT_STATUS.md before publishing.
+## Install the debug build
 
-Version 0.2.0 adds viewer, scanner, editable Latin OCR, basic PDF editing and local PDF library. See DEVELOPMENT_STATUS.md for limitations. Run existing CI before installing or distributing.
+Open **Actions → Android verification** on the development branch, choose a successful run and download the **PDF-Tools-Pro-debug.apk** artifact. Sign in to GitHub if prompted. Extract the ZIP, then open the APK on a test device or connect a test device and run `adb install -r PDF-Tools-Pro-debug.apk`. A debug build from another runner may use a different key. Export any needed files before uninstalling an earlier build.
 
-### v0.3.0 development notes
-Use `gradle :app:testDebugUnitTest :app:lintDebug :app:assembleDebug` with JDK 17, Gradle 8.9 and Android SDK 35. GitHub Actions is included. Test advertising is opt-in from Settings; production IDs, consent configuration and Play Billing product/entitlement implementation are required before release. See DEVELOPMENT_STATUS.md for limitations. Never publish this unverified build as production.
+## Build from source
 
-### v0.4.0 configuration
-Run existing GitHub Actions before release. Verify Tesseract4Android dependency and native ABI compatibility, Bengali OCR accuracy, Play services scanner on supported devices, and all old PDF operations. Ads are Google test IDs only. Configure Play Console one-time product `remove_ads` for license testers; do not enable production monetization until consent, entitlement verification, ad suppression and policy checks pass. See DEVELOPMENT_STATUS.md for limitations.
+Open the repository root in a recent Android Studio supporting AGP 9.2.1. Use JDK 17, SDK platform 37 and Build Tools 36.0.0. Allow Gradle to resolve dependencies on the first run. Set ANDROID_HOME or use Android Studio's untracked local.properties. On Windows use gradlew.bat.
 
-## v0.5.0 release preparation
-See `docs/CODEX_TESTING_PROMPT.md` and `docs/PLAY_RELEASE_CHECKLIST.md`. In-app legal drafts require publisher review. This is not a verified release.
+```sh
+./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
+./gradlew :app:connectedDebugAndroidTest
+```
+
+The local APK is at `app/build/outputs/apk/debug/app-debug.apk`. The second command needs a device or emulator. CI also installs the app on a disposable emulator, with Wi-Fi and mobile data disabled, and collects reports.
+
+## Working with files
+
+- Pick a tool and select PDF, JPG or PNG documents using Android's picker. Imports are private copies stored until you delete them under Files. The picker can access third-party providers that need a network.
+- Results appear at the top of the tool and under Files. Use the save icon to export a copy to another location. Deleting an app copy does not delete an external original.
+- Pages start at 1. Use expressions such as `1,3-5`. Split creates one PDF per page. Reorder expects all original pages. Use PDF details to find supported form field names.
+- Start with the regular camera or gallery for offline scanning. Smart scan uses [Google Play services](https://developers.google.com/ml-kit/vision/doc-scanner/android) and may need an initial download. Review OCR text before exporting.
+- Keep originals of signed, annotated and interactive PDFs. Compression, grayscale and resize may discard document features. Review each result.
+
+## Architecture
+
+`MainActivity` owns Android entry points. Compose observes `Workspace` and Room flows. `Repository` stages private copies and finalizes outputs with Room transactions. `PdfEngine`, imaging and recognition code run on workers. The UI catalog defines tools and accepted formats. `AdManager` handles consent, test ads and optional billing separately from the processing engine.

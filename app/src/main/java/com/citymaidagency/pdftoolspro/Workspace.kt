@@ -180,7 +180,7 @@ class Workspace(private val app: Application) : AndroidViewModel(app) {
         task({
             requireNotNull(app.contentResolver.openOutputStream(uri, "w")).use { dst ->
                 source.file(app).inputStream().use { src ->
-                    copyBounded(src, dst, source.size) { tick(0, 0) }
+                    check(copyBounded(src, dst, source.size) { tick(0, 0) } == source.size)
                 }
             }
         }) { message = R.string.done }

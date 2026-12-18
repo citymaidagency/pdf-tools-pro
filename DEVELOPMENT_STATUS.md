@@ -1,33 +1,27 @@
-# Development status
-Source-only initial implementation, not production-ready. No Android SDK/Gradle available in authoring environment; compilation and runtime behavior unverified.
+# PDF Tools Pro · development build 0.6.0
 
-Implemented in source: merge, extract ranges, remove, reorder/duplicate, rotate, image-to-PDF, text extraction, password protection/removal, page numbers, text watermark, title editing, metadata report, raster compression, grayscale, single-page JPG/PNG export, ASCII text-to-PDF, Latin image OCR. Search, favorites, local operation history, dark theme, SAF file selection and save, background processing, debug CI, page parser unit tests.
+This is a development branch. Do not distribute to production.
 
-Remaining: full PDF viewer, camera scanner, crop/resize, annotation, signature, forms, image watermark, Office conversions, Bengali/Hindi OCR and UI localization, file manager, cancellation and lifecycle resilience, compression comparison, AdMob/UMP, Billing, release signing/AAB, store assets, privacy policy, comprehensive tests and accessibility review. No ads or purchases are active. Temporary output may survive process termination; add startup cleanup and lifecycle handling. Raster output loses interactive features. Test encrypted and malformed inputs, memory pressure, page geometry and resource inheritance. Validate PDFBox API compatibility and Compose build in CI. Never publish before passing tests.
+## Scope
 
-Codex next task: inspect source, generate Gradle wrapper, run CI, fix compilation/runtime issues, implement remaining features in separate tested commits. Keep originals safe and do not claim unsupported conversions. Use official test ad IDs only; configure production credentials later.
+- Reconstructed the missing Android module after inspecting main, the separate app branch, and the source archive at 4543072. Reused its offline processing approach, tests, Bengali model and notice. Reworked lifecycle, inputs, library, engine, settings and UI.
+- Native Kotlin, Compose Material 3, API 24–37, ViewModel, coroutines, Flow, Room, DataStore, Gradle wrapper and Android CI.
+- Local library, user-selected exports, share/open intents, multi-select, favorites, tool search, history, progress and cooperative cancellation.
+- Reader, print, merge, one-file-per-page split, page selection/deletion/duplication/reordering/rotation, margins, resizing, numbering, metadata, note annotation, visual highlight, signature, text overlay and image/text watermarks. AcroForm text fields only.
+- Three raster compression profiles, grayscale, image/PDF conversions, JPG/PNG conversions, image resizing, text extraction and creation, basic styled HTML input.
+- Camera intent, gallery, scan filters, manual symmetric trim and keystone correction, optional Play services smart scan, image/PDF export and local OCR. English and Hindi use bundled ML Kit models. Bengali uses Tesseract with bundled ben.traineddata. Recognition quality depends on print, script and capture.
+- English, Bengali and Hindi UI resources. Publisher drafts and third-party notices are English. System, external apps and SDK UI follow their own language settings.
+- Test-only ads with UMP and a configurable Play one-time purchase. Ads and real payments are off in a default build.
 
-## v0.2.0 increment
-Added source for page-by-page PDF viewer (render quality control, not pinch zoom), multi-page camera/gallery scanner with reorder/remove/export, editable Latin OCR with copy/share/TXT, crop margins, resize canvas (does not scale content), PDF text note, and private imported PDF library with search/rename/delete/share/export/external open. Existing tools and CI retained. No build or device tests executed. Scanner edge detection, perspective correction, filters, signatures, full annotation editor, Bengali/Hindi OCR, Office conversions, ads and billing remain unfinished. Scanner cache and pending activity results need lifecycle/cleanup hardening. PDF viewer currently copies source per render; optimize later. Validate FileProvider camera grants and PDFBox APIs in CI. Library imports copies and does not index all device files.
+## Verification
 
-## v0.3.0 additions (not compiled)
-- Visual handwritten signature, fixed bottom-right placement, selected page; not cryptographic signing.
-- Scanner color, grayscale and threshold black/white output. No edge detection or perspective correction.
-- Hindi Devanagari OCR option in OCR editor; Bengali OCR not implemented.
-- Partial Bengali/Hindi tool and navigation labels; other UI remains English; saved preference currently loads when Settings opens.
-- Opt-in test banner and UMP consent flow; Play Billing connection diagnostic only. No real purchases, entitlement, ad removal, production ads or subscriptions.
-- Existing v0.2.0 files retained; runtime regression testing pending.
-- Android SDK/Gradle unavailable here; no APK or test execution. Office conversion, advanced annotations, full localization, production monetization and release signing remain outstanding.
+The local Gradle wrapper generation succeeded. Local dependency downloads are blocked. GitHub Actions installed SDK 37, resolved dependencies and ran the initial JVM tests. Early lint and Kotlin failures were addressed during development. See the testing report and the latest PR checks for the complete build outcome.
 
-## v0.4.0 (uncompiled)
-- Added Google ML Kit smart scanner path with auto crop/perspective UI supplied by Play services; legacy scanner retained. Initial component download/device support required.
-- Bundled Debian Bengali Tesseract model and copyright notice; Tesseract4Android integration, not tested on Android. Dependency resolution must be verified.
-- Added text form field filling and positioned ASCII text stamping. Not a full visual editor.
-- Extended Bengali/Hindi UI labels; localization remains incomplete (dynamic messages, hints, SDK UI).
-- Added explicit test interstitial and rewarded previews, not production placements; no actual reward entitlement. Existing banner retained.
-- Added Play Billing one-time `remove_ads` product query, purchase, acknowledgement, restore and local ownership cache. Configure product in Play Console; server-side verification absent. Banner ownership refresh may require reopening settings. No real purchases tested.
-- Disabled cleartext traffic. Existing file handling retained; full security audit and memory/cancellation hardening remain outstanding.
-- No Android SDK/Gradle available here. Build, lint, tests and device behavior unverified. No APK/AAB or GitHub changes.
+## Remaining work and limitations
 
-## 0.5.0 release preparation
-Added tool category labels, additional Bengali/Hindi strings, in-app draft privacy/terms, age-based result cache cleanup, bounded copies in selected paths, known-size input validation, and release/testing documentation. Existing source files retained. No Android build or runtime tests performed. Size checks are partial (unknown-length PDF streams can bypass metadata validation); localization is partial; no reliable Office conversion or full visual editor added. Production ads, billing verification, final legal text, signing, current Play compliance and device tests remain blockers. Existing scanner and OCR implementation not independently verified.
+- No Word, Excel or PowerPoint conversion in either direction. PDF describes positioned content, rarely semantic structure. No tested Android offline layout engine or commercially cleared reconstruction engine was available. Plain text is exposed as TXT. Basic HTML uses Android styled text, without browser layout, JavaScript or remote resources.
+- No backend, cloud sync, iOS, AI, dynamic ad configuration, subscriptions, app-open ads or passport compliance tool. Batch selection is available for relevant image operations. Premium adds ad suppression and optional gold accents. All document tools remain free.
+- Visual signatures have no cryptographic trust. Cropping is reversible. Raster processing flattens pages. Complex forms, layers, inherited annotations, nonstandard page origins, rotation in placement tools, links, signatures and embedded fonts require corpus testing. Text overlay and watermark use rendered images. Password removal requires the owner password. The reader needs an unlocked copy.
+- Input is bounded to 100 files and 256 MiB per import. Up to 10,000 source pages, 200 split/image outputs, 500 laid-out text pages, 500,000 text characters. Images are downsampled. Large or malformed input may exhaust resources. A process kill interrupts work. Cancellation happens between supported steps. SAF destinations may contain partial exports after failure.
+- Exercise real low-memory devices, API 24 and 37, multi-window, rotation, backup/restore and process death, print providers, camera apps, TalkBack, regional translations and Play services. Verify SDK data flows, native 16 KB compatibility, dependency advisories and third-party notices before publication.
+- Signing, final legal identity, support details, store listing media and release policy review remain external. Production ads need publisher IDs, UMP configuration and placement review. Purchases require a valid product and stronger verification, refund and offline entitlement testing.

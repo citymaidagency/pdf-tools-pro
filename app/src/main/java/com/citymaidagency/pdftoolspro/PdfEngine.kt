@@ -311,7 +311,13 @@ class PdfEngine(
                         else -> 2600
                     }
                     val bitmap = decode(file, max)
-                    handle(if (tool == Tool.SCAN) enhance(bitmap, o) else bitmap)
+                    if (tool == Tool.SHRINK) {
+                        val target = output("jpg")
+                        try { saveImage(bitmap, false, o.quality.jpeg) { target } }
+                        finally { bitmap.recycle() }
+                        if (file.extension == "jpg" && target.length() >= file.length())
+                            file.copyTo(target, overwrite = true)
+                    } else handle(if (tool == Tool.SCAN) enhance(bitmap, o) else bitmap)
                 }
             }
             if (toPdf) doc.save(output("pdf"))

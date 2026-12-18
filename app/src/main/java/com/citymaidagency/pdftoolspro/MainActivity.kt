@@ -42,6 +42,10 @@ val Tile = RoundedCornerShape(20.dp)
 
 class MainActivity : ComponentActivity() {
     private val workspace by viewModels<Workspace>()
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        receive(intent)
+    }
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         super.onCreate(savedInstanceState)
