@@ -20,7 +20,7 @@ import java.io.File
 
 @Composable
 fun Scanner(vm: Workspace, choose: () -> Unit) {
-    val a = LocalContext.current as Activity
+    val a = requireNotNull(androidx.activity.compose.LocalActivity.current)
     val camera = rememberLauncherForActivityResult(TakePicture()) { ok ->
         vm.capture?.let { capture ->
             if (ok) vm.import(listOf(FileProvider.getUriForFile(a, a.packageName + ".files", capture)), camera = capture)

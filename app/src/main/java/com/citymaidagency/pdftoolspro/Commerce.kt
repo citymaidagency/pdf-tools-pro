@@ -25,7 +25,7 @@ private const val PRODUCT_TYPE = BillingClient.ProductType.INAPP
 
 @Composable
 fun rememberCommerce(vm: Workspace): AdManager {
-    val activity = LocalContext.current as Activity
+    val activity = requireNotNull(androidx.activity.compose.LocalActivity.current)
     val manager = remember(activity) { AdManager(activity, vm) }
     DisposableEffect(manager) {
         manager.connect()
