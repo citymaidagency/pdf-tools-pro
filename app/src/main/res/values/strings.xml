@@ -163,4 +163,5 @@
     <string name="choose_tool">Use with a tool</string>
     <string name="select">Select</string>
     <string name="more">More actions</string>
+    <string name="retry_consent">Retry ad privacy setup</string>
 </resources>

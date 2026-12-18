@@ -30,8 +30,8 @@ fun rememberCommerce(vm: Workspace): AdManager {
         manager.connect()
         onDispose { manager.close() }
     }
-    LaunchedEffect(manager) {
-        if (BuildConfig.LIVE_ADS) manager.request()
+    LaunchedEffect(manager, manager.premium) {
+        if (manager.adsConfigured) manager.request()
     }
     return manager
 }
@@ -60,6 +60,9 @@ class AdManager(private val activity: Activity, private val vm: Workspace) {
     var rewarded by mutableStateOf(false)
     var gold by mutableStateOf(false)
     var enabled by mutableStateOf(false)
+    var privacyOptionsRequired by mutableStateOf(false)
+        private set
+    private var requesting = false
     private var interstitial: InterstitialAd? = null
     private var reward: RewardedAd? = null
     var rewardReady by mutableStateOf(false)
@@ -73,22 +76,51 @@ class AdManager(private val activity: Activity, private val vm: Workspace) {
         !activity.isFinishing && !activity.isDestroyed && consent.canRequestAds()
 
     fun request() {
-        if (!adsConfigured || premium || vm.busy) return
+        if (!adsConfigured || requesting || enabled || disposed) return
+        requesting = true
         consent.requestConsentInfoUpdate(activity, ConsentRequestParameters.Builder().build(), {
-            if (!disposed) UserMessagingPlatform.loadAndShowConsentFormIfRequired(activity) {
-                if (consent.canRequestAds() && !disposed && !premium) {
-                    MobileAds.initialize(activity.applicationContext) {
-                        scope.launch { enabled = true; preload() }
-                    }
-                } else vm.message = R.string.failed
+            privacyOptionsRequired = consent.privacyOptionsRequirementStatus ==
+                ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED
+            if (premium) {
+                requesting = false
+                return@requestConsentInfoUpdate
             }
-        }, { vm.message = R.string.failed })
+            if (!disposed) UserMessagingPlatform.loadAndShowConsentFormIfRequired(activity) { error ->
+                requesting = false
+                if (error != null) vm.message = R.string.failed
+                initializeIfAllowed()
+            }
+            else requesting = false
+        }, {
+            requesting = false
+            // UMP can retain a valid consent decision from a previous session.
+            privacyOptionsRequired = consent.privacyOptionsRequirementStatus ==
+                ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED
+            initializeIfAllowed()
+        })
+    }
+
+    private fun initializeIfAllowed() {
+        if (!consent.canRequestAds() || disposed || premium || enabled) return
+        MobileAds.initialize(activity.applicationContext) {
+            scope.launch {
+                if (!disposed && !premium && consent.canRequestAds()) {
+                    enabled = true
+                    preload()
+                }
+            }
+        }
     }
 
     fun privacy() {
+        if (!privacyOptionsRequired || disposed) return
+        enabled = false
+        interstitial = null
+        reward = null
+        rewardReady = false
         UserMessagingPlatform.showPrivacyOptionsForm(activity) {
             if (it != null) vm.message = R.string.failed
-            if (!consent.canRequestAds()) enabled = false
+            initializeIfAllowed()
         }
     }
 

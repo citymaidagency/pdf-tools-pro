@@ -163,4 +163,5 @@
     <string name="choose_tool">টুল দিয়ে খুলুন</string>
     <string name="select">নির্বাচন</string>
     <string name="more">আরও অপশন</string>
+    <string name="retry_consent">বিজ্ঞাপনের গোপনীয়তা সেটআপ আবার চেষ্টা করুন</string>
 </resources>
