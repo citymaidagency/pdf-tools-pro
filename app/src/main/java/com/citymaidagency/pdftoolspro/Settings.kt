@@ -82,9 +82,17 @@ fun Settings(vm: Workspace, config: Config, ads: AdManager) {
     }
     if (article != 0) {
         val asset = articles.getValue(article)
-        val body by produceState("", asset) {
+        val lang = LocalStrings.current.configuration.locales[0].language
+        val body by produceState("", asset, lang) {
             value = withContext(Dispatchers.IO) {
-                context.assets.open(asset).bufferedReader().use { it.readText() }
+                val paths = when {
+                    asset == "licenses.txt" -> listOf(asset, "tessdata/LICENSE.txt", "apache-2.0.txt")
+                    lang == "bn" || lang == "hi" -> listOf("$lang/$asset")
+                    else -> listOf(asset)
+                }
+                paths.joinToString("\n\n") { path ->
+                    context.assets.open(path).bufferedReader().use { it.readText() }
+                }
             }
         }
         AlertDialog(onDismissRequest = { article = 0 }, title = { Text(s(article)) },

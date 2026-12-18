@@ -179,4 +179,45 @@ class EngineTest {
         val resized = execute(Tool.RESIZE, signed, Options(value="400", secondary="600")).single()
         assertEquals(listOf(400,400), widths(resized))
     }
+
+    @Test fun localTextAndBasicHtmlCreateReadableDocuments() {
+        val html = fresh("pdf")
+        textPdf("<h1>Receipt</h1><p>Total <b>400</b></p>", true, html) { _,_ -> }
+        assertEquals(1, widths(html).size)
+        val longText = fresh("pdf")
+        textPdf("Line of text\n".repeat(120), false, longText) { _,_ -> }
+        assertTrue(widths(longText).size >= 2)
+        val edited = execute(Tool.METADATA, html, Options(value="Title", secondary="Writer")).single()
+        PDDocument.load(edited).use {
+            assertEquals("Title", it.documentInformation.title)
+            assertEquals("Writer", it.documentInformation.author)
+        }
+        val cropped = execute(Tool.CROP, edited, Options(value="20")).single()
+        PDDocument.load(cropped).use {
+            assertEquals(555f, it.getPage(0).cropBox.width, .01f)
+        }
+    }
+
+    @Test fun privateImportAndRollbackKeepOriginalBytes() {
+        val repo = Repository(context)
+        val dir = File(context.cacheDir, "scans").apply { mkdirs() }
+        val original = pdf(3)
+        val copy = original.copyTo(File(dir, original.name))
+        val uri = androidx.core.content.FileProvider.getUriForFile(context, context.packageName + ".files", copy)
+        val imported = repo.import(listOf(uri)) { _, _ -> }.single()
+        try {
+            val before = repo.dao.keys().toSet()
+            val invalid = runCatching {
+                repo.run(Tool.REMOVE, listOf(imported), Options(pages="1-3"), "Check") { _, _ -> }
+            }
+            assertTrue(invalid.isFailure)
+            assertEquals(before, repo.dao.keys().toSet())
+            assertArrayEquals(original.readBytes(), imported.file(context).readBytes())
+            assertArrayEquals(original.readBytes(), copy.readBytes())
+        } finally {
+            imported.file(context).delete()
+            repo.dao.remove(imported)
+            copy.delete()
+        }
+    }
 }

@@ -25,7 +25,7 @@ fun parsePages(value: String, count: Int): List<Int> {
     require(count in 1..MAX_PAGES && value.length <= 50000)
     val out = ArrayList<Int>()
     for (part in value.splitToSequence(',')) {
-        val range = part.trim().split('-', limit = 3)
+        val range = part.trim().replace('–', '-').split('-', limit = 3)
         require(range.size <= 2)
         val start = range.first().trim().toInt()
         val end = range.last().trim().toInt()

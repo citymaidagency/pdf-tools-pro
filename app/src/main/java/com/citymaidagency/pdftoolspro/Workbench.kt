@@ -173,7 +173,9 @@ fun Workbench(vm: Workspace, t: Tool, choose: () -> Unit, save: (Document) -> Un
                     (t != Tool.SIGN || o.strokes.isNotEmpty())
                 if (t != Tool.VIEW) Button(enabled = ready && !vm.busy, onClick = {
                     if (t == Tool.PRINT && input != null) printDocument(ctx, input, vm) else vm.process()
-                }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(s(t.label)) }
+                }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+                    Text(s(if (t == Tool.PRINT) t.label else R.string.process))
+                }
             }
         }
     }

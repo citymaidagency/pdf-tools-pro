@@ -33,7 +33,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tom_roush.pdfbox.android.PDFBoxResourceLoader
 import java.util.Locale
 
-private val LocalStrings = staticCompositionLocalOf<Resources> { error("Missing language") }
+internal val LocalStrings = staticCompositionLocalOf<Resources> { error("Missing language") }
 @Composable fun s(key: Int) = LocalStrings.current.getString(key)
 val Red = Color(0xFFD91E39)
 val Ink = Color(0xFF202331)

@@ -149,6 +149,7 @@ fun FilesScreen(vm: Workspace, files: List<Document>, history: List<Operation>,
                                     DropdownMenuItem(text = { Text(s(label)) }, onClick = { menu = false; action() })
                                 }
                                 option(R.string.select, ::toggle)
+                                option(R.string.open) { openDocument(vm, item) }
                                 if (item.ext != "txt") option(R.string.choose_tool) { chooseTool = listOf(item) }
                                 option(R.string.export) { save(item) }
                                 option(R.string.share) { send(context, listOf(item), vm) }

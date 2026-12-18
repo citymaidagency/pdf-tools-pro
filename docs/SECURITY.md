@@ -11,6 +11,8 @@
 
 ## Open risks
 
+The initial lint report flagged permissive trust-manager implementations inside PDFBox's transitive Bouncy Castle PKIX library. The app does not call those networking APIs or install a custom trust manager. The build now constrains the provider, utility and PKIX artifacts together to 1.84. Inspect the final dependency graph and remaining warnings before release. No lint error has been suppressed.
+
 Treat PDFs as untrusted. Format checks are not full validation. Android PDF rendering and PDFBox run in the app process. Review malformed document resilience, parsers, native code, decompression bombs and resource exhaustion before distribution. Consider a separate isolated renderer process. Validate the upstream status of the older Android PDFBox port and its transitive dependencies, including cryptography providers. Verify the bundled OCR model checksum against the selected distribution and audit JitPack provenance.
 
 Recheck the merged release manifest, actual SDK traffic, regional consent, Google Play purchase verification and upgrade behavior on-device. A local purchase cache is insufficient against tampering and cannot provide real-time revocation. Do not enable commercial products based on this review alone.

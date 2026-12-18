@@ -124,7 +124,7 @@
     <string name="content_text">Text</string>
     <string name="pages">Pages</string>
     <string name="page">Page number</string>
-    <string name="page_range">Pages, e.g. 1,3-5</string>
+    <string name="page_range">Pages, e.g. 1,3–5</string>
     <string name="all_pages">Leave blank for all pages</string>
     <string name="title_name">Title</string>
     <string name="author">Author</string>

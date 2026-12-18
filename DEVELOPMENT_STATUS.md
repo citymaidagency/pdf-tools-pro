@@ -10,12 +10,12 @@ This is a development branch. Do not distribute to production.
 - Reader, print, merge, one-file-per-page split, page selection/deletion/duplication/reordering/rotation, margins, resizing, numbering, metadata, note annotation, visual highlight, signature, text overlay and image/text watermarks. AcroForm text fields only.
 - Three raster compression profiles, grayscale, image/PDF conversions, JPG/PNG conversions, image resizing, text extraction and creation, basic styled HTML input.
 - Camera intent, gallery, scan filters, manual symmetric trim and keystone correction, optional Play services smart scan, image/PDF export and local OCR. English and Hindi use bundled ML Kit models. Bengali uses Tesseract with bundled ben.traineddata. Recognition quality depends on print, script and capture.
-- English, Bengali and Hindi UI resources. Publisher drafts and third-party notices are English. System, external apps and SDK UI follow their own language settings.
+- English, Bengali and Hindi UI resources and publisher drafts. Third-party license notices are English. System, external apps and SDK UI follow their own language settings.
 - Test-only ads with UMP and a configurable Play one-time purchase. Ads and real payments are off in a default build.
 
 ## Verification
 
-The local Gradle wrapper generation succeeded. Local dependency downloads are blocked. GitHub Actions installed SDK 37, resolved dependencies and ran the initial JVM tests. Early lint and Kotlin failures were addressed during development. See the testing report and the latest PR checks for the complete build outcome.
+The local Gradle wrapper generation succeeded. Local dependency downloads were blocked. The [first full green PR run](https://github.com/citymaidagency/pdf-tools-pro/actions/runs/50270053029) built the debug APK, passed lint with warnings, ran 8 JVM tests and 11 Android 14 tests, and launched the app. Follow-up changes extend coverage to 13 Android tests, add localized legal drafts, update cryptography dependencies, exclude backups and keep locales in the base bundle. Use the latest PR checks for the current head. There is no signed release bundle.
 
 ## Remaining work and limitations
 

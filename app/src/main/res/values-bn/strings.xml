@@ -124,7 +124,7 @@
     <string name="content_text">লেখা</string>
     <string name="pages">পৃষ্ঠা</string>
     <string name="page">পৃষ্ঠা নম্বর</string>
-    <string name="page_range">পৃষ্ঠা যেমন 1,3-5</string>
+    <string name="page_range">পৃষ্ঠা যেমন 1,3–5</string>
     <string name="all_pages">সব পৃষ্ঠার জন্য ফাঁকা রাখুন</string>
     <string name="title_name">শিরোনাম</string>
     <string name="author">লেখক</string>

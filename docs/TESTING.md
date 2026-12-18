@@ -6,6 +6,8 @@ Run the commands in [README](../README.md). Hosted CI uses Ubuntu, JDK 17, SDK 3
 
 ## Automated coverage
 
+The [first successful PR workflow](https://github.com/citymaidagency/pdf-tools-pro/actions/runs/50270053029) for bacbdba verified debug compilation, 8 JVM tests, lint with warnings, 11 Android tests on API 34, APK upload and app startup. The follow-up suite adds two tests for basic HTML, long text, metadata, crop, private file import and failed-operation rollback. See the checks on [PR 2](https://github.com/citymaidagency/pdf-tools-pro/pull/2) for the current version. CI uploads HTML reports and emulator captures under verification-reports.
+
 - JVM tests use synthetic streams and page lists. Cases cover header validation, path-like input, unknown-length byte limits, invalid and duplicate page ranges, bounded expansion, deleting all pages and savings calculations.
 - Instrumentation creates synthetic PDFs, bitmaps and an in-memory Room database. It compares page geometry, order, extraction, deletion, rotation, duplication, merge and split. It checks rejected passwords, encryption and decryption, truncated input, cancellation and a 500-page case.
 - Raster tests create image PDFs and decode output. Each compression level must produce a readable, non-growing result. Editing tests exercise scan filters, notes, numbering, image watermark, signature and resize. OCR checks printed English digits and the presence of Bengali and Devanagari characters. This is a smoke test, not a benchmark of language accuracy.

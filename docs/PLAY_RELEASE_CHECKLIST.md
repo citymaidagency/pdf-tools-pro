@@ -39,6 +39,5 @@ Core tools work locally without an account. Smart scan can require a Google Play
 
 ## Artwork and screenshots
 
-- Use the red folded-page mark in app/src/main/res/drawable/mark.xml. The project includes legacy and adaptive launcher resources and a splash theme. Prepare the store icon as a 512 × 512 sRGB PNG, full red background and centered white mark. Check the mask and contrast in Play Console.
-- Feature artwork should be 1024 × 500, opaque RGB, red background with folded paper and a clear white heading. Keep key artwork inside the central 80 percent. Avoid pricing claims and tiny UI text.
+- The [512 × 512 icon](artwork/icon.png) and [1024 × 500 graphic](artwork/feature.png) share the Android folded-page checkmark. Run `java StoreArt.java` in docs/artwork to render both PNGs. The project includes legacy and adaptive launcher resources and a splash theme. Check cropping, the mask and contrast in Play Console.
 - Capture genuine phone and tablet screens in portrait, including Home, reading, scan, compression results, private files and dark theme. Use synthetic inputs. Check Bengali and Hindi line wraps. Remove notifications, private information and test ads. CI captures light and dark emulator views for review. Prepare localized assets and verify dimensions in Play Console before submission.

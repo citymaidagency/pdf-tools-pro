@@ -39,6 +39,7 @@ android {
         }
     }
     buildFeatures { compose = true; buildConfig = true }
+    bundle { language { enableSplit = false } }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -63,6 +64,12 @@ dependencies {
     implementation("androidx.exifinterface:exifinterface:1.4.2")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
     implementation("com.tom-roush:pdfbox-android:2.0.27.0")
+    // Keep the Android port's crypto stack aligned instead of its older transitive versions.
+    constraints {
+        implementation("org.bouncycastle:bcprov-jdk15to18:1.84")
+        implementation("org.bouncycastle:bcpkix-jdk15to18:1.84")
+        implementation("org.bouncycastle:bcutil-jdk15to18:1.84")
+    }
     implementation("cz.adaptech.tesseract4android:tesseract4android:4.9.0")
     implementation("com.google.android.gms:play-services-mlkit-document-scanner:16.0.0")
     implementation("com.google.mlkit:text-recognition-devanagari:16.0.1")
