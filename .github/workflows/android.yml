@@ -1,0 +1,64 @@
+name: Android verification
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, 'dev/**']
+permissions:
+  contents: read
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Install Android platform
+        run: |
+          sdkmanager "platforms;android-37.0" "build-tools;36.0.0"
+      - name: Assemble and verify
+        run: ./gradlew --console=plain --stacktrace --continue :app:assembleDebug :app:testDebugUnitTest :app:lintDebug :app:assembleDebugAndroidTest
+      - name: Stage installer
+        run: cp app/build/outputs/apk/debug/app-debug.apk PDF-Tools-Pro-debug.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PDF-Tools-Pro-debug.apk
+          path: PDF-Tools-Pro-debug.apk
+          if-no-files-found: error
+      - name: Build signed bundle on trusted main only
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          STORE: ${{ secrets.UPLOAD_STORE_BASE64 }}
+          UPLOAD_STORE_PASSWORD: ${{ secrets.UPLOAD_STORE_PASSWORD }}
+          UPLOAD_KEY_ALIAS: ${{ secrets.UPLOAD_KEY_ALIAS }}
+          UPLOAD_KEY_PASSWORD: ${{ secrets.UPLOAD_KEY_PASSWORD }}
+        run: |
+          if [[ -z "$STORE" ]]; then echo 'Signing not configured. Skipping release.'; exit 0; fi
+          umask 077
+          export UPLOAD_STORE_FILE="$RUNNER_TEMP/upload.jks"
+          trap 'rm -f "$UPLOAD_STORE_FILE"' EXIT
+          printf %s "$STORE" | base64 --decode > "$UPLOAD_STORE_FILE"
+          unset STORE
+          ./gradlew --no-daemon :app:bundleRelease
+          cp app/build/outputs/bundle/release/app-release.aab PDF-Tools-Pro-release.aab
+      - uses: actions/upload-artifact@v4
+        if: hashFiles('PDF-Tools-Pro-release.aab') != ''
+        with:
+          name: PDF-Tools-Pro-release.aab
+          path: PDF-Tools-Pro-release.aab
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: verification-reports
+          path: app/build/reports/
