@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name" translatable="false">PDF Tools Pro</string>
+    <color name="brand">#D81D37</color>
+    <style name="Launch" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/brand</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/mark</item>
+        <item name="postSplashScreenTheme">@android:style/Theme.Material.Light.NoActionBar</item>
+    </style>
+</resources>
