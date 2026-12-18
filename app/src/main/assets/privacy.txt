@@ -1,9 +1,11 @@
-Privacy notice · Development draft
+PDF Tools Pro — Privacy notice
 
-PDF Tools Pro works without a login. Document processing takes place on this device. The app has no developer upload service or document analytics. The app stores imported copies, results, names, favorite choices, tool history and preferences privately. Selecting files from another provider may cause that provider to download them. Camera and smart scan are operated by external apps or Google Play services. OCR models are packaged with the app.
+Document processing takes place on your device. No account is required. The app stores imported copies, results, file names, favorites, history and preferences in private app storage. Delete copies in Files or clear history and temporary files in Settings. Clearing history does not delete library copies. Removing the app removes its private storage.
 
-Use Files to delete copies and Settings to clear history or clean temporary work. Export, sharing, printing, opening in other apps and copying to the clipboard give other services access to the content you select. Their storage and privacy practices apply. Deleting this app does not remove exported copies.
+When you export, share, print, copy text or open a file in another app, the selected content is provided to that destination. File providers, camera apps and Google Play services smart scan may require internet access and have their own privacy practices.
 
-Google SDKs may process device identifiers, network information, diagnostics, interactions and consent choices. Test ads require configuration and consent checks. Play Billing is inactive unless a product is configured. Purchase state can be cached on the device. No document or password is supplied as an advertising parameter.
+When advertising is enabled, Google Mobile Ads and User Messaging Platform may process device identifiers, IP address, approximate location, app interactions, diagnostics and consent choices for advertising, measurement and fraud prevention. You can revisit applicable privacy choices in Settings. Google Play Billing processes purchase information when you use configured premium products. Purchase state is cached locally.
 
-Publisher identity, contact, effective date, retention and regional rights must be finalized before distribution.
+The app does not send document contents or passwords to the developer or as advertising parameters. Core document tools work offline. See Google's privacy policy at https://policies.google.com/privacy for Google services.
+
+Publisher contact, effective date and applicable regional rights must be confirmed by the publisher before public distribution.

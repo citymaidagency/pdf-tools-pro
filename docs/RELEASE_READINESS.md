@@ -12,7 +12,7 @@ The audit in FEATURE_AUDIT.md documents partial features and conversion limitati
 
 ## v1.0.0 publication gates
 
-- Configure real AdMob app and unit IDs and UMP messages. Test consent and premium ad suppression.
+- Publisher AdMob IDs are configured. Publish applicable UMP messages and opt in to live release ads after testing consent and premium ad suppression.
 - Create Play Console subscription and lifetime products. Test purchases and restoration through an internal track using licensed accounts. Verify pending, renewal, cancellation, refund and expiration.
 - Provide upload signing secrets and generate a signed AAB on trusted main. Verify its certificate and Play App Signing setup.
 - Finalize publisher identity, contact details, public privacy policy, Data Safety, ads and content declarations.

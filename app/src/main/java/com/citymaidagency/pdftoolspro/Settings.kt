@@ -65,12 +65,10 @@ fun Settings(vm: Workspace, config: Config, ads: AdManager) {
         if (BuildConfig.PREMIUM_ID.isNotBlank() || BuildConfig.SUBSCRIPTION_ID.isNotBlank())
             TextButton(onClick = ads::restore) { Text(s(R.string.restore)) }
         if (ads.adsConfigured && !ads.premium) {
-            if (!ads.enabled) TextButton(onClick = ads::request) { Text(s(R.string.test_ads)) }
-            else {
-                TextButton(onClick = ads::privacy) { Text(s(R.string.consent)) }
-                if (ads.rewardReady) TextButton(onClick = ads::showReward) { Text(s(R.string.reward)) }
-            }
+            if (!ads.enabled) TextButton(onClick = ads::request) { Text(s(R.string.retry_consent)) }
+            if (ads.enabled && ads.rewardReady) TextButton(onClick = ads::showReward) { Text(s(R.string.reward)) }
         }
+        if (ads.privacyOptionsRequired) TextButton(onClick = ads::privacy) { Text(s(R.string.consent)) }
         if (ads.premium || ads.rewarded) Row(verticalAlignment = Alignment.CenterVertically) {
             Text(s(R.string.gold), Modifier.weight(1f))
             Switch(ads.gold, { ads.gold = it })
