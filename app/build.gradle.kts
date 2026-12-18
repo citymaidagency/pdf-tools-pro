@@ -32,8 +32,8 @@ android {
         applicationId = "com.citymaidagency.pdftoolspro"
         minSdk = 24
         targetSdk = 37
-        versionCode = 8
-        versionName = "0.8.0"
+        versionCode = 9
+        versionName = "0.9.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "PREMIUM_ID", "\"$product\"")
         buildConfigField("String", "SUBSCRIPTION_ID", "\"$subscription\"")
@@ -108,3 +108,4 @@ dependencies {
     androidTestImplementation("androidx.test.ext:junit:1.3.0")
     androidTestImplementation("androidx.test:runner:1.7.0")
 }
+

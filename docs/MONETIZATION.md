@@ -17,3 +17,6 @@ Upload a signed AAB to an internal test track and install through Google Play us
 Register the Android app and ad units in AdMob. Configure UMP messages for applicable regions. For a release build supply `-PliveAds=true` and `-PadAppId`, `-PadBannerId`, `-PadInterstitialId`, `-PadRewardId`, `-PadNativeId` with the actual IDs. The build rejects Google's demo IDs in live mode. Debug builds retain demo IDs. Review placement policies and verify premium suppression with a licensed tester before enabling live ads.
 
 Use GitHub Actions secrets for upload signing only. Do not commit keys or passwords. The AdMob app ID and unit IDs are public identifiers. Do not pass document names or contents to ad requests.
+
+The trusted-main signing job reads repository variables LIVE_ADS, ADMOB_APP_ID, ADMOB_BANNER_ID, ADMOB_INTERSTITIAL_ID, ADMOB_REWARD_ID, ADMOB_NATIVE_ID, LIFETIME_PRODUCT_ID, SUBSCRIPTION_PRODUCT_ID and SUBSCRIPTION_BASE_PLAN. Set LIVE_ADS to true only after consent and placement review. Unset variables leave monetization disabled. Signing secrets remain separate.
+

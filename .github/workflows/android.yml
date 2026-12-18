@@ -49,6 +49,15 @@ jobs:
           UPLOAD_STORE_PASSWORD: ${{ secrets.UPLOAD_STORE_PASSWORD }}
           UPLOAD_KEY_ALIAS: ${{ secrets.UPLOAD_KEY_ALIAS }}
           UPLOAD_KEY_PASSWORD: ${{ secrets.UPLOAD_KEY_PASSWORD }}
+          ORG_GRADLE_PROJECT_liveAds: ${{ vars.LIVE_ADS }}
+          ORG_GRADLE_PROJECT_adAppId: ${{ vars.ADMOB_APP_ID }}
+          ORG_GRADLE_PROJECT_adBannerId: ${{ vars.ADMOB_BANNER_ID }}
+          ORG_GRADLE_PROJECT_adInterstitialId: ${{ vars.ADMOB_INTERSTITIAL_ID }}
+          ORG_GRADLE_PROJECT_adRewardId: ${{ vars.ADMOB_REWARD_ID }}
+          ORG_GRADLE_PROJECT_adNativeId: ${{ vars.ADMOB_NATIVE_ID }}
+          ORG_GRADLE_PROJECT_premiumProduct: ${{ vars.LIFETIME_PRODUCT_ID }}
+          ORG_GRADLE_PROJECT_subscriptionProduct: ${{ vars.SUBSCRIPTION_PRODUCT_ID }}
+          ORG_GRADLE_PROJECT_subscriptionBasePlan: ${{ vars.SUBSCRIPTION_BASE_PLAN }}
         run: |
           if [[ -z "$STORE" ]]; then echo 'Signing not configured. Skipping release.'; exit 0; fi
           umask 077
@@ -92,3 +101,4 @@ jobs:
         with:
           name: verification-reports
           path: app/build/reports/
+
