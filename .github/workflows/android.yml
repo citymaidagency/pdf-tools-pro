@@ -30,6 +30,7 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;36.0.0"
       - name: Assemble and verify
         run: |
+          python3 scripts/check_locales.py
           ./gradlew --console=plain --stacktrace --continue :app:assembleDebug :app:testDebugUnitTest :app:lintDebug :app:assembleDebugAndroidTest
           grep '<testsuite ' app/build/test-results/testDebugUnitTest/TEST-*.xml
       - name: Print lint diagnostics
