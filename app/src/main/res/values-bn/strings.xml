@@ -164,4 +164,8 @@
     <string name="select">নির্বাচন</string>
     <string name="more">আরও অপশন</string>
     <string name="retry_consent">বিজ্ঞাপনের গোপনীয়তা সেটআপ আবার চেষ্টা করুন</string>
+    <string name="age_title">আপনার বয়স</string>
+    <string name="age_explanation">ঐচ্ছিক বিজ্ঞাপন ও কেনাকাটা সেট করতে বয়স লিখুন। দুটো ছাড়াও চালিয়ে যেতে পারেন। বয়স এই ডিভাইসেই থাকে।</string>
+    <string name="age_label">বয়স</string>
+    <string name="continue_private">বিজ্ঞাপন ও কেনাকাটা ছাড়া চালিয়ে যান</string>
 </resources>
