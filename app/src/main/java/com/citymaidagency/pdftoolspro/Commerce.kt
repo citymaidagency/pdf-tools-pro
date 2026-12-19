@@ -27,10 +27,12 @@ fun rememberCommerce(vm: Workspace): AdManager {
     val activity = requireNotNull(androidx.activity.compose.LocalActivity.current)
     val manager = remember(activity) { AdManager(activity, vm) }
     DisposableEffect(manager) {
-        manager.connect()
         onDispose { manager.close() }
     }
-    LaunchedEffect(manager, manager.premium) {
+    LaunchedEffect(manager, manager.adultEligible) {
+        if (manager.adultEligible) manager.connect()
+    }
+    LaunchedEffect(manager, manager.premium, manager.adultEligible) {
         if (manager.adsConfigured) manager.request()
     }
     return manager
@@ -71,7 +73,21 @@ class AdManager(private val activity: Activity, private val vm: Workspace) {
     private var billing: BillingClient? = null
     var product by mutableStateOf<ProductDetails?>(null)
     private var disposed = false
-    val adsConfigured get() = BuildConfig.LIVE_ADS || BuildConfig.TEST_ADS
+    private val agePreferences = activity.getSharedPreferences("age_choice", 0)
+    var ageChosen by mutableStateOf(agePreferences.contains("adult"))
+        private set
+    var adultEligible by mutableStateOf(agePreferences.getBoolean("adult", false))
+        private set
+    val needsAgeScreen get() = !ageChosen && (BuildConfig.LIVE_ADS || BuildConfig.TEST_ADS ||
+        BuildConfig.PREMIUM_ID.isNotBlank() || BuildConfig.SUBSCRIPTION_ID.isNotBlank())
+    fun chooseAge(age: Int?) {
+        require(age == null || age in 0..120)
+        val adult = age != null && age >= 18
+        agePreferences.edit().putBoolean("adult", adult).apply()
+        adultEligible = adult
+        ageChosen = true
+    }
+    val adsConfigured get() = adultEligible && (BuildConfig.LIVE_ADS || BuildConfig.TEST_ADS)
     val allowed get() = adsConfigured && enabled && !premium && !vm.busy && !disposed &&
         !activity.isFinishing && !activity.isDestroyed && consent.canRequestAds()
 
@@ -159,6 +175,7 @@ class AdManager(private val activity: Activity, private val vm: Workspace) {
     }
 
     fun connect() {
+        if (!adultEligible || billing != null || disposed) return
         if (BuildConfig.PREMIUM_ID.isEmpty() && BuildConfig.SUBSCRIPTION_ID.isEmpty()) return
         val client = BillingClient.newBuilder(activity)
             .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().enablePrepaidPlans().build())
