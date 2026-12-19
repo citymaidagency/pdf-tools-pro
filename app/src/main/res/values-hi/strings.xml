@@ -164,4 +164,8 @@
     <string name="select">चुनें</string>
     <string name="more">और विकल्प</string>
     <string name="retry_consent">विज्ञापन गोपनीयता सेटअप फिर आज़माएँ</string>
+    <string name="age_title">आपकी उम्र</string>
+    <string name="age_explanation">वैकल्पिक विज्ञापन और खरीदारी सेट करने के लिए उम्र दर्ज करें। आप इनके बिना भी आगे बढ़ सकते हैं। उम्र इसी डिवाइस पर रहती है।</string>
+    <string name="age_label">उम्र</string>
+    <string name="continue_private">विज्ञापन और खरीदारी के बिना जारी रखें</string>
 </resources>
