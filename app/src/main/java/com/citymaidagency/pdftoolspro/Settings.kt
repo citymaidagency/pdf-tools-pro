@@ -43,6 +43,7 @@ fun Settings(vm: Workspace, config: Config, ads: AdManager) {
         TextButton(onClick = { vm.clean(true) }) { Text(s(R.string.clear_history)) }
         HorizontalDivider()
         Heading(s(R.string.premium))
+        if (ads.adultEligible || (BuildConfig.PREMIUM_ID.isBlank() && BuildConfig.SUBSCRIPTION_ID.isBlank())) {
         when {
             ads.premium -> Text(s(R.string.owned))
             BuildConfig.PREMIUM_ID.isBlank() -> Unit
@@ -64,6 +65,7 @@ fun Settings(vm: Workspace, config: Config, ads: AdManager) {
         if (BuildConfig.PREMIUM_ID.isBlank() && BuildConfig.SUBSCRIPTION_ID.isBlank()) Text(s(R.string.disabled))
         if (BuildConfig.PREMIUM_ID.isNotBlank() || BuildConfig.SUBSCRIPTION_ID.isNotBlank())
             TextButton(onClick = ads::restore) { Text(s(R.string.restore)) }
+        }
         if (ads.adsConfigured && !ads.premium) {
             if (!ads.enabled) TextButton(onClick = ads::request) { Text(s(R.string.retry_consent)) }
             if (ads.enabled && ads.rewardReady) TextButton(onClick = ads::showReward) { Text(s(R.string.reward)) }
