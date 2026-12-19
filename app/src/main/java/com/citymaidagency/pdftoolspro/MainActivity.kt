@@ -98,7 +98,10 @@ fun App(vm: Workspace) {
         secondaryContainer = Color(0xFFFFE4E7), onSecondaryContainer = Color(0xFFB10B2C)
     )
     CompositionLocalProvider(LocalStrings provides resources) {
-        MaterialTheme(colorScheme = scheme) { Root(vm, config, commerce) }
+        MaterialTheme(colorScheme = scheme) {
+            if (commerce.needsAgeScreen) AgeScreen(commerce::chooseAge)
+            else Root(vm, config, commerce)
+        }
     }
 }
 
