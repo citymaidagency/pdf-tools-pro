@@ -164,4 +164,8 @@
     <string name="select">Select</string>
     <string name="more">More actions</string>
     <string name="retry_consent">Retry ad privacy setup</string>
+    <string name="age_title">Your age</string>
+    <string name="age_explanation">Enter your age to configure optional ads and purchases. You can continue without either. Your age stays on this device.</string>
+    <string name="age_label">Age</string>
+    <string name="continue_private">Continue without ads or purchases</string>
 </resources>
