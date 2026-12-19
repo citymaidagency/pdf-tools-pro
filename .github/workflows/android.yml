@@ -68,6 +68,7 @@ jobs:
             adb shell cmd uimode night yes
             sleep 3
             adb exec-out screencap -p > app/build/reports/dark.png
+            python3 scripts/capture_play_screenshots.py
       - name: Build signed bundle on trusted main only
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         env:
